@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 5 React - Contacts</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+    <h1>Contacts</h1>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Relative URL: works because this page is hosted in the same project as the API
+        const API = "resources/cst8218.pate1541.lab3rest.entity.contact";
+
+                // ---------- List component ----------
+        function ContactList({ contacts, onSelect }) {
+            return (
+                <table border="1" cellPadding="5">
+                    <thead>
+                        <tr>
+                            <th>First Name</th><th>Last Name</th><th>Home Phone</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {contacts.map(c => (
+                            <tr key={c.id}>
+                                <td>{c.firstName}</td>
+                                <td>{c.lastName}</td>
+                                <td>{c.homePhone}</td>
+                                <td><button onClick={() => onSelect(c)}>Edit</button></td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            );
+        }
+
+        // ---------- Form component ----------
+        function ContactForm({ contact, onChange, onSubmit }) {
+            if (!contact) {
+                return <p>Click Edit on a contact to change it.</p>;
+            }
+            return (
+                <form onSubmit={onSubmit}>
+                    <h2>Edit Contact</h2>
+                    <label>First Name: </label>
+                    <input name="firstName" value={contact.firstName || ""} onChange={onChange} required /><br />
+                    <label>Last Name: </label>
+                    <input name="lastName" value={contact.lastName || ""} onChange={onChange} required /><br />
+                    <label>Home Phone: </label>
+                    <input name="homePhone" value={contact.homePhone || ""} onChange={onChange}
+                           placeholder="613-555-1234"
+                           pattern="^\(?(\d{3})\)?[- ]?(\d{3})[- ]?(\d{4})$"
+                           title="10-digit phone, e.g. 613-555-1234" /><br />
+                    <button type="submit">Save</button>
+                </form>
+            );
+        }
+
+        // ---------- Main App ----------
+        function App() {
+            const [contacts, setContacts] = React.useState([]);
+            const [selected, setSelected] = React.useState(null);
+            const [message, setMessage] = React.useState("");
+
+            // GET all contacts from the REST API
+            const loadContacts = () => {
+                fetch(API, { headers: { "Accept": "application/json" } })
+                    .then(res => {
+                        if (!res.ok) throw new Error("GET failed: " + res.status);
+                        return res.json();
+                    })
+                    .then(data => setContacts(data))
+                    .catch(err => setMessage(err.message));
+            };
+
+            // Run once when the page loads
+            React.useEffect(() => { loadContacts(); }, []);
+
+            // Clicking a row copies that contact into the form
+            const handleSelect = (c) => {
+                setSelected({ ...c });
+                setMessage("");
+            };
+
+            // Typing in an input updates only that field
+            const handleChange = (e) => {
+                setSelected({ ...selected, [e.target.name]: e.target.value });
+            };
+
+            // PUT the changed contact back to the server
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                fetch(API + "/" + selected.id, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(selected)
+                })
+                    .then(res => {
+                        if (!res.ok) throw new Error("PUT failed: " + res.status);
+                        setMessage("Contact " + selected.id + " saved!");
+                        loadContacts();   // refresh the list from the database
+                    })
+                    .catch(err => setMessage(err.message));
+            };
+
+            return (
+                <div>
+                    <ContactList contacts={contacts} onSelect={handleSelect} />
+                    <br />
+                    <ContactForm contact={selected} onChange={handleChange} onSubmit={handleSubmit} />
+                    <p><b>{message}</b></p>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+        
+</body>
+        
+</html>
