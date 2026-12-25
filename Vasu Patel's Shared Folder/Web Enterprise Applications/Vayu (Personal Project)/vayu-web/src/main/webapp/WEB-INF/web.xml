@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Web settings for the application.
+    Sets up the JSF servlet and the security rules for each group:
+    bouncer pages for JSFGroup and AdmGroup, user pages for AdmGroup only,
+    and the RESTful API for APIGroup and AdmGroup.
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <context-param>
+        <param-name>jakarta.faces.PROJECT_STAGE</param-name>
+        <param-value>Development</param-value>
+    </context-param>
+
+    <servlet>
+        <servlet-name>Faces Servlet</servlet-name>
+        <servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>Faces Servlet</servlet-name>
+        <url-pattern>*.xhtml</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>Faces Servlet</servlet-name>
+        <url-pattern>/faces/*</url-pattern>
+    </servlet-mapping>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <welcome-file-list>
+        <welcome-file>index.xhtml</welcome-file>
+    </welcome-file-list>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Bouncer JSF pages</web-resource-name>
+            <url-pattern>/bouncer/*</url-pattern>
+            <url-pattern>/faces/bouncer/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>JSFGroup</role-name>
+            <role-name>AdmGroup</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>User administration pages</web-resource-name>
+            <url-pattern>/appuser/*</url-pattern>
+            <url-pattern>/faces/appuser/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>AdmGroup</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Bouncer RESTful API</web-resource-name>
+            <url-pattern>/resources/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>APIGroup</role-name>
+            <role-name>AdmGroup</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-role>
+        <role-name>APIGroup</role-name>
+    </security-role>
+    <security-role>
+        <role-name>JSFGroup</role-name>
+    </security-role>
+    <security-role>
+        <role-name>AdmGroup</role-name>
+    </security-role>
+
+</web-app>
